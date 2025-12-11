@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>My experiment</title>
+    <script src="https://unpkg.com/jspsych@8.2.2"></script>
+    <script src="https://unpkg.com/@jspsych/plugin-instructions@1.1.4"></script>
+    <script src="https://unpkg.com/@jspsych/plugin-html-keyboard-response@2.1.0"></script>
+    <script src="https://unpkg.com/@jspsych/plugin-survey-text@1.1.3"></script>
+    <script src="https://unpkg.com/@jspsych/plugin-html-button-response@2.1.0"></script>
+    <script src="https://unpkg.com/@jspsych/plugin-html-slider-response@2.1.0"></script>
+    <link href="https://unpkg.com/jspsych@8.2.2/css/jspsych.css" rel="stylesheet" type="text/css" />
+  </head>
+  <style>
+    .feedback-good { color: #0b7a39; font-weight: 700; text-align: center; margin-top: 12px; }
+    .feedback-bad { color: #b00020; font-weight: 700; text-align: center; margin-top: 12px; }
+  </style>
+  <body></body>
+  <script>
+    //const jsPsych = initJsPsych();
+
+    const jsPsych = initJsPsych({
+      show_progress_bar: true,
+      message_progress_bar: 'Progress in this section',
+      auto_update_progress_bar: false
+    });
+
+    const n_rows = 3;   // number of grid rows
+    const n_words = n_rows * 1;
+    const n_selection_reps = 3;
+    const n_presentation_reps = 1;
+    const n_training_reps = 1;
+    const training_time = 600; // set to 3000
+
+    // for progress bars
+    let progress_bar = 0;
+
+    // Words pairs
+    const wordPairs = {
+    "bed":  	"sabuni",
+		"berry":  	"sahani",
+		"mosquito":  	"samaki",
+		"pudding":  	"sayari",
+		"sock":  	"sehemu",
+		"fish":  	"surali",
+		"sun":  	"tanuri",
+		"cat":  	"trekta",
+		"boat":  	"ufagio",
+		"bridge":  	"ugomvi",
+		"box":  	"madungog",
+		"donkey":  	"mahitabo",
+		"dog":  	"mapintas",
+		"coffin":  	"martilyo",
+		"knee":  	"napakyas",
+		"lamp":  	"paghalad",
+		"basket":  	"paghukom",
+		"nose":  	"pagpalit",
+		"window":  	"matumai",
+		"spider":  	"matumbo",
+		"tooth":  	"mazishi",
+		"flag":  	"mchanga",
+		"fork":  	"mechezo",
+		"wolf":  	"mgonjwa",
+		"column":  	"msumari",
+		"cop":  	"mundamo",
+		"apple":  	"kazi",
+		"cup":  	"kioo",
+		"flower":  	"kisu",
+		"letter":  	"kiti",
+		"bread":  	"kito",
+		"bucket":  	"leso",
+		"hammer":  	"maji",
+		"candle":  	"mali",
+		"spoon":  	"maua",
+		"olive":  	"mbwa",
+		"shelf":  	"mkuu",
+		"shoe":  	"moyo",
+		"snake":  	"mvua",
+		"stone":  	"pagsulod",
+		"marker":  	"pagtabon",
+		"wheel":  	"pagtawag",
+		"train":  	"pagtukod",
+		"gift":  	"pangalan",
+		"hill":  	"sensilyo",
+		"ladder":  	"silingan",
+		"eel":  	"tindashan",
+		"perfume":  	"adui",
+		"scissors":  	"afya",
+		"cigar":  	"aibu",
+		"tomato":  	"basi",
+		"finger":  	"bega",
+		"shop":  	"buli",
+		"curtain":  	"dari",
+		"body":  	"duka",
+		"ceiling":  	"elfu",
+		"key":  	"geza",
+		"tissue":  	"goti",
+		"bonfire":  	"haki",
+		"shoulder":  	"hofu",
+		"park":  	"jiwe",
+		"cave":  	"pamahaw",
+		"salmon":  	"sulagma",
+		"bank":  	"tinapay",
+		"clock":  	"tuburan",
+		"rose":  	"bililhon",
+		"picture":  	"kabalaka",
+		"book":  	"kasadpan",
+		"door":  	"katuyoan",
+		"human":  	"uyoga",
+		"giraffe":  	"wimbo",
+		"pants":  	"wingi",
+		"woman":  	"wingu",
+		"sheet":  	"adhabu",
+		"list":  	"bafuni",
+		"mother":  	"bahari",
+		"music":  	"baiski",
+		"banana":  	"bunifu",
+		"number":  	"chombo",
+		"page":  	"kamwe",
+		"mirror":  	"kemia",
+		"notebook":  	"kesho",
+		"office":  	"kiatu",
+		"elephant":  	"kifua",
+		"poster":  	"kofia",
+		"triangle":  	"kubwa",
+		"towel":  	"kumba",
+		"magazine":  	"kweli",
+		"telephone":  	"lugha",
+		"squirrel":  	"mamba",
+		"puppet":  	"babaye"
+    };
+    const extra_swa = ['nchi', 'osha', 'seri', 'simu', 'soko', 'twai', 'watu', 'kama', 'tena', 'mara', 'kuna', 'kila',
+                'bado', 'akili', 'amani', 'asili', 'barua', 'bendi', 'bloke', 'chaki', 'chuki', 'chuma', 'chupa',
+                'chupi', 'daima', 'fedha', 'funzi', 'gundi', 'hamsi', 'hatua', 'ijayo', 'imani', 'jansa', 'juuya',
+                'kamba', 'mbuzi', 'mdudu', 'mekno', 'mfuko', 'miaka', 'mkasi', 'mkate', 'mkboa', 'mraba', 'msitu',
+                'mtawa', 'mungu', 'mvuke', 'mwezi', 'nanga', 'ndege', 'ndezu', 'ndizi', 'ndogo', 'ndugu', 'ngazi',
+                'ngono', 'nogozi', 'nopya', 'nyota', 'nzuri', 'ofisi', 'panya', 'petye', 'picha', 'pombe', 'punda',
+                'pwani', 'rangi', 'shule', 'siagi', 'tembo', 'tumbo', 'uadui', 'uhuru', 'ukame', 'uongo', 'usiku',
+                'choori', 'dakika', 'daraja', 'dizeli', 'farasi', 'furaha', 'gorisi', 'godoro', 'guruwe', 'hasira',
+                'hazini', 'ishara', 'ishiri', 'jeraha', 'jibini', 'jikoni', 'jokofu', 'jumatu', 'kaburi', 'kahawa',
+                'kalamu', 'katika', 'kelele', 'kichwa', 'kidole', 'kihozi', 'kijiko', 'kikapu', 'kimysa', 'kinywa',
+                'kisiwa', 'kitovu', 'kovuli', 'kuacha', 'kubale', 'kuhesa', 'kununa', 'kunywa', 'kuzama', 'mageho',
+                'maisha', 'mapafu', 'mashua', 'mbolea', 'mchawi', 'mchuzi', 'mlango', 'mpishi', 'mtirka', 'mwanga',
+                'mzungu', 'ndoora', 'nyange', 'nyeusi', 'nyundo', 'nyundu', 'rafiki', 'rombus', 'ukweli', 'wakala',
+                'washia', 'welder', 'yatima', 'haraka', 'alizeti', 'baadaye', 'baharia', 'bandari', 'bilaska',
+                'bustani', 'chubani','filimbi', 'kartasi', 'kawaida', 'kengele', 'kitanda', 'kitande', 'kudhibi',
+                'kujenga', 'kukimba', 'kumbuka', 'kupanda','kusanya', 'kushoto', 'mvringo', 'mwanake', 'ndaniya',
+                'neyemba', 'punguza', 'shimoni', 'singizi', 'starehe', 'sufuria', 'sungura', 'takatak', 'tamasha',
+                'abug', 'ahos', 'asin', 'atay', 'atop', 'awit', 'baba', 'baga', 'baho', 'baki', 'bala', 'baso',
+                'bata', 'bili', 'bino', 'daub', 'dila', 'duga', 'edad', 'gabi', 'goma', 'hari', 'init', 'isda',
+                'itik', 'kaso', 'kawa', 'kopa', 'kuta', 'lima', 'liog', 'liso', 'lobo', 'lubi', 'luha', 'pala',
+                'pito', 'suga', 'suka', 'tawo', 'abang', 'baboy', 'bakus', 'bugas', 'dagat', 'ganti', 'gubat',
+                'gutom', 'hulma', 'iring', 'karon', 'lamok', 'layag', 'lisud', 'pilak', 'rayna', 'silya', 'taras',
+                'tubag', 'umaga', 'kasuko', 'kerida', 'kugita', 'lalake', 'napulo', 'pintal', 'pundok', 'salita',
+                'tambok', 'tualya', 'abogado', 'bahandi', 'bentaha', 'bulwawan', 'bungtod', 'estante', 'kabuang',
+                'kalipay', 'kamantis', 'kanding', 'kasamok', 'lamigas', 'mahugaw', 'pagduol', 'paghago', 'pahiyum',
+                'bituin', 'bunyag', 'skina', 'hagdan', 'hangyo', 'ihalas', 'kadaot', 'kaili', 'ulimwengu',
+                'sweta', 'betri', 'utepe'];
+    const engWords = Object.keys(wordPairs);
+
+
+    // function to create a random shuffle of an array
+    function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+        return(array)
+    }
+
+    // function to create a train loop for a set of english words
+    function get_train_loop(set){
+      let train_loop = [];
+      for( i = 0; i < set.length; i++){
+
+      // Push stimulus on the timeline
+        train_loop.push({
+        type: jsPsychHtmlKeyboardResponse,
+        stimulus: '<span>' + set[i] + '&nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp' + wordPairs[set[i]] + '</span>',
+        choices: "NO_KEYS",
+        trial_duration: training_time,
+        data: {useful_data: false},
+        on_finish: function() {
+                  progress_bar += 1 / (set.length * n_training_reps);
+                  jsPsych.progressBar.progress = progress_bar;
+                }
+        });
+      };
+      return train_loop;
+    }
+
+    // select two random (non-overlapping) sets of English Words + a training set
+    let random_order = shuffleArray([...Array(Object.keys(wordPairs).length).keys()]);
+    let first_set = random_order.slice(0, n_words).map(index => engWords[index]);
+    let second_set = random_order.slice(n_words, n_words * 2).map(index => engWords[index]);
+    let training_set = random_order.slice(n_words * 2, n_words * 2 + 2).map(index => engWords[index]);
+
+
+    // just for testing
+    first_set = engWords.slice(0, 3);
+    second_set = engWords.slice(1, 4);
+
+
+
+/*---------------------------------------Introduction Training Phase--------------------------------------*/
+
+    // instructions
+    const intro = {
+    type: jsPsychInstructions,
+    pages: [
+    'Welcome to the experiment. Click next to begin.',
+    'This is the second page of instructions.',
+    'This is the final page.'
+    ],
+    show_clickable_nav: true
+    }
+
+
+
+    /* // get participant ID from prolific
+    const url_variable = jsPsych.data.urlVariables();
+    const participant_number = url_variable.PROLIFIC_PID; */
+    const participant_number = 1;
+
+/*---------------------------------------Initial Training Phase 1--------------------------------------*/
+
+    // instructions
+    const instructions_intialTraining = {
+    on_start: function() {
+        // set progress bar to 0 at the start of experiment
+        jsPsych.progressBar.progress = 0;
+        progress_bar = 0;
+    },
+    type: jsPsychInstructions,
+    pages: function(){
+       example = '<span>' + training_set[1] + '&nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp &nbsp' + wordPairs[training_set[1]] + '</span>';
+       return ['During the next phase, you will try to memorize English-Swahili word pairs.  ',
+               "Each word pair will be presented for three seconds. <br><br><br> You need to try to remember the Swahili translation for each English word. <br><br><br> Don't worry if you cannot remember all the words right away. <br>You will be able to train the word pairs in the subsequent phase.",
+               "Here is an example of what a word pair looks like:",
+               example,
+               'Are you ready to start?'];
+      },
+    show_clickable_nav: true
+    }
+
+
+
+    // Loop that displays all the first wordpairs for 3 sec
+    let train_loop1 = get_train_loop(first_set)
+
+    const initialTrain1 = [instructions_intialTraining, { timeline: [train_loop1], repetitions: n_training_reps }];
+
+
+
+/*-------------------------------------selecting and training phase-------------------------------------*/
+      // instructions selection phase
+
+    const intro_selection = {
+    type: jsPsychInstructions,
+    pages: function(){
+       times = '<span>You can choose and train ' + n_selection_reps + ' times in total.<br>You can choose each word multiple times. <br><br> Your goal is to learn all the word pairs. </span>';
+       return [
+      'Now you get the opportunity to train yourself. <br><br><br> In the upcomming section you will be able to select which word pair you want to train. ',
+      times,
+      'Ready to start?'
+      ];
+      },
+    on_start: function() {
+      // set progress bar to 0 at the start of experiment
+      jsPsych.progressBar.progress = 0;
+      progress_bar = 0;
+    },
+    show_clickable_nav: true
+    }
+
+
+    // current word  and current taks
+    let currentEng = "", currentResponse = "", currentChoices = [];
+    let correctSwa = "", correctResponse = false;
+    let currentTask = null;
+
+    // word selection part
+    const wordSelection = {
+      type: jsPsychHtmlButtonResponse,
+      stimulus: `<div class="selection-prompt">Select one of the words to train, by clicking a box</div>`,
+      grid_rows: n_rows,
+      choices: [],
+      on_start: (trial) => {
+        currentChoices = jsPsych.randomization.shuffle(first_set);
+        trial.choices = currentChoices; // 12 buttons rendered inside grid container
+      },
+      on_finish: (data) => {
+        currentEng = currentChoices[data.response];
+        correctSwa = wordPairs[currentEng]
+      }
+    };
+
+    // test selection part
+    const testWord = {
+      type: jsPsychSurveyText,
+      button_label: "submit answer",
+      preamble: () => `<div class="word-display">${currentEng}</div><div class="instruction">Write the Swahili translation of the word</div>`,
+      questions: [{ prompt: "Swahili translation:", required: true, name: "response", placeholder: "type here..." }],
+      on_finish: (data) => {
+        const typed = (data.response?.response || "").trim().toLowerCase();
+        currentResponse = typed;
+        correctResponse = typed === correctSwa;
+        data.selected_english = currentEng;
+        data.correctResponse = wordPairs[currentEng];
+        data.typed = typed;
+        data.is_correct = correctResponse;
+      }
+    };
+
+     const confidence = {
+        type: jsPsychHtmlSliderResponse,
+        stimulus: 'How confident are you that you typed the correct Swahali translation?',
+        labels: ['Not confident at all', 'not confident', 'confident', 'Very confident'],
+        //trial_duration: 10,
+
+        require_movement: true,
+        data: {useful_data: false, phase:2},
+        on_finish: function() {
+        progress_bar += 1 / (n_selection_reps);
+        jsPsych.progressBar.progress = progress_bar;
+          },
+        };
+
+    const feedback = {
+      type: jsPsychHtmlButtonResponse,
+      stimulus: () => {
+        const feedbackClass = correctResponse ? 'feedback-good' : 'feedback-bad';
+        const feedbackText = correctResponse ? 'Correct' : 'Incorrect';
+        return `
+          <div class="word-display">${currentEng}</div>
+          <div style="text-align:center;">Correct Swahili translation: <strong>${correctSwa}</strong></div>
+          <div style="text-align:center;">Your answer: <strong>${currentResponse || "(no answer)"}</strong></div>
+          <div class="${feedbackClass}">${feedbackText}</div>
+          <div style="margin-top:20px; text-align:center;">Continue?</div>
+        `;
+      },
+      choices: ["Yes"]
+    };
+
+
+    // TODO!! adjust the number of repetitions
+    const selectAndTest = { timeline: [wordSelection, testWord, confidence, feedback], repetitions: n_selection_reps };
+
+/*-------------------------------------first test phase-------------------------------------*/
+
+
+    // test instructions
+    const test_instructions = {
+      type: jsPsychInstructions,
+      on_start: function() {
+        // set progress bar to 0 at the start of experiment
+        jsPsych.progressBar.progress = 0;
+        progress_bar = 0;
+      },
+      pages: [
+      "Let's test whether you have memorized the English-Swahili word pairs",
+      'For each English word type the correct Swahili translation. Pay attention to the spelling',
+      'Ready to start?'
+      ],
+      show_clickable_nav: true
+      }
+
+       // word presentation part
+      let test1 = [];
+
+      test1.push(test_instructions)
+
+      let test1_words = shuffleArray(first_set);
+
+      // loop over the randomly shuffled words
+      for(i = 0; i < test1_words.length; i++){
+          let currentEng = test1_words[i];
+          let correctSwa = wordPairs[currentEng];
+
+
+          // test selection part
+          const testWord = {
+            type: jsPsychSurveyText,
+            button_label: "submit answer",
+            preamble: () => `<div class="word-display">${currentEng}</div><div class="instruction">Write the Swahili translation of the word</div>`,
+            questions: [{ prompt: "Swahili translation:", required: true, name: "response", placeholder: "type here..." }],
+            on_finish: (data) => {
+              const typed = (data.response?.response || "").trim().toLowerCase();
+              currentResponse = typed;
+              correctResponse = typed === correctSwa;
+              data.selected_english = currentEng;
+              data.correctResponse = wordPairs[currentEng];
+              data.typed = typed;
+              data.is_correct = correctResponse;
+              progress_bar += 1 / (test1_words.length);
+              jsPsych.progressBar.progress = progress_bar;
+              }
+            };
+
+            test1.push(testWord);
+
+      }
+
+
+      // selection phase
+      const selection = [initialTrain1, intro_selection, selectAndTest, test1]
+
+/*-------------------------------------presentation and training phase-------------------------------------*/
+
+
+
+    let train_loop2 = get_train_loop(second_set)
+
+    const initialTrain2 = [instructions_intialTraining, { timeline: [train_loop2], repetitions: n_training_reps }];
+
+
+      // word presentation part
+      let presentation_loop = [];
+
+      // instructions
+      const intro_presentation = {
+      type: jsPsychInstructions,
+      pages: [
+      'During the upcomming section ',
+      'This is the second page of instructions.',
+      'This is the final page.'
+      ],
+      on_start: function() {
+        // set progress bar to 0 at the start of experiment
+        jsPsych.progressBar.progress = 0;
+        progress_bar = 0;
+      },
+      show_clickable_nav: true
+      }
+
+      // loop over repetitions
+      // TODO change number of repetitions to for instance 5
+      for(rep = 0; rep < n_presentation_reps; rep++){
+        let rep_words = shuffleArray(second_set)  // words in random order
+
+          // loop over the randomly shuffled words
+          for( i = 0; i < rep_words.length; i++){
+              let currentEng = rep_words[i];
+              let correctSwa = wordPairs[currentEng];
+             // presentation of words, but a random word is selected
+             const wordPresentation = {
+                type: jsPsychHtmlButtonResponse,
+                stimulus: `<div class="selection-prompt">These are the words that you need to train. Click on one, but a random word will be selected</div>`,
+                grid_rows: n_rows,
+                choices: [],
+                on_start: (trial) => {
+                currentChoices = jsPsych.randomization.shuffle(second_set);
+                trial.choices = currentChoices;
+                   }
+             };
+
+             presentation_loop.push(wordPresentation);
+
+             // test selection part
+             const testWord = {
+                type: jsPsychSurveyText,
+                button_label: "submit answer",
+                preamble: () => `<div class="word-display">${currentEng}</div><div class="instruction">Write the Swahili translation of the word</div>`,
+                questions: [{ prompt: "Swahili translation:", required: true, name: "response", placeholder: "type here..." }],
+                on_finish: (data) => {
+                  const typed = (data.response?.response || "").trim().toLowerCase();
+
+                  currentResponse = typed;
+                  correctResponse = typed === correctSwa;
+                  data.selected_english = currentEng;
+                  data.correctResponse = wordPairs[currentEng];
+                  data.typed = typed;
+                 data.is_correct = correctResponse;
+                }
+              };
+
+              presentation_loop.push(testWord);
+
+              const confidence = {
+                type: jsPsychHtmlSliderResponse,
+                stimulus: 'How confident are you that you typed the correct Swahali translation?',
+                labels: ['Not confident at all', 'not confident', 'confident', 'Very confident'],
+               //trial_duration: 10,
+               require_movement: true,
+               data: {useful_data: false, phase:2},
+               on_finish: function() {
+                 progress_bar += 1 / (n_presentation_reps * second_set.length);
+                 jsPsych.progressBar.progress = progress_bar;
+                 },
+              };
+
+              presentation_loop.push(confidence);
+
+              const feedback = {
+                type: jsPsychHtmlButtonResponse,
+                stimulus: () => {
+                  const feedbackClass = correctResponse ? 'feedback-good' : 'feedback-bad';
+                  const feedbackText = correctResponse ? 'Correct' : 'Incorrect';
+                  return `
+                    <div class="word-display">${currentEng}</div>
+                    <div style="text-align:center;">Correct Swahili translation: <strong>${correctSwa}</strong></div>
+                    <div style="text-align:center;">Your answer: <strong>${currentResponse || "(no answer)"}</strong></div>
+                    <div class="${feedbackClass}">${feedbackText}</div>
+                    <div style="margin-top:20px; text-align:center;">Continue?</div>
+                  `;
+                },
+                choices: ["Yes"]
+              };
+
+              presentation_loop.push(feedback);
+          }
+      }
+
+
+/*-------------------------------------second test phase-------------------------------------*/
+
+
+
+     // word presentation part
+      let test2 = [];
+
+      test2.push(test_instructions)
+
+      let test2_words = shuffleArray(second_set);
+
+      // loop over the randomly shuffled words
+      for(i = 0; i < test2_words.length; i++){
+          let currentEng = test2_words[i];
+          let correctSwa = wordPairs[currentEng];
+
+
+          // test selection part
+          const testWord = {
+            type: jsPsychSurveyText,
+            button_label: "submit answer",
+            preamble: () => `<div class="word-display">${currentEng}</div><div class="instruction">Write the Swahili translation of the word</div>`,
+            questions: [{ prompt: "Swahili translation:", required: true, name: "response", placeholder: "type here..." }],
+            on_finish: (data) => {
+              const typed = (data.response?.response || "").trim().toLowerCase();
+              currentResponse = typed;
+              correctResponse = typed === correctSwa;
+              data.selected_english = currentEng;
+              data.correctResponse = wordPairs[currentEng];
+              data.typed = typed;
+              data.is_correct = correctResponse;
+              progress_bar += 1 / (test1_words.length);
+              jsPsych.progressBar.progress = progress_bar;
+              }
+            };
+
+            test2.push(testWord);
+
+      }
+
+      // presentation phase
+      const presentation = [initialTrain2, intro_presentation, presentation_loop, test2]
+
+    // document.getElementById("test").innerHTML = first_set.length;
+    //console.log(training_set)
+
+
+     //jsPsych.run([presentation]);
+
+
+    // Start the experiment
+    // randomly select one of two orders
+
+    let order = (Math.random() > .05)? 1: 2;
+    if(order == 1){
+      jsPsych.run([selection, presentation, test1]);
+    } else {
+      jsPsych.run([presentation, selection, test2]);
+    }
+
+
+
+    /*
+    // Select all trials
+    const all_data = jsPsych.data.get();
+
+    // Get csv representation of data and log to console
+    console.log(all_data.csv());*/
+
+  </script>
+</html>
